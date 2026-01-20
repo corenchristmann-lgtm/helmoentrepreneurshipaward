@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Header } from "@/components/organisms/Header";
 import { Footer } from "@/components/organisms/Footer";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
-import { Badge } from "@/components/atoms/Badge";
 import {
   Card,
   CardContent,
@@ -13,10 +14,14 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/molecules/Card";
-import { Sparkles, Trophy, ArrowRight, Check } from "lucide-react";
+import { Sparkles, Trophy, ArrowRight, Check, ArrowLeft, Loader2 } from "lucide-react";
 
-export default function VotePage() {
-  const [step, setStep] = React.useState<"login" | "voting" | "success">("login");
+function VoteForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const projectId = searchParams.get("project");
+
+  const [step, setStep] = React.useState<"login" | "success">("login");
   const [formData, setFormData] = React.useState({
     firstName: "",
     lastName: "",
@@ -38,7 +43,7 @@ export default function VotePage() {
 
     if (!formData.email.trim()) {
       newErrors.email = "L'email est requis";
-    } else if (!formData.email.includes("@") || !formData.email.includes("helmo")) {
+    } else if (!formData.email.includes("@") || !formData.email.toLowerCase().includes("helmo")) {
       newErrors.email = "Utilisez votre email HELMo (@student.helmo.be ou @helmo.be)";
     }
 
@@ -53,178 +58,201 @@ export default function VotePage() {
 
     setIsLoading(true);
 
-    // Simulate API call
+    // Simulate API call - In production, this would register the user and check their Helmoney balance
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
     setIsLoading(false);
     setStep("success");
   };
 
+  const handleGoToProjects = () => {
+    if (projectId) {
+      router.push(`/awards/${projectId}`);
+    } else {
+      router.push("/awards");
+    }
+  };
+
+  return (
+    <div className="px-4 py-8">
+      {step === "login" && (
+        <Card className="mx-auto max-w-md shadow-xl">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+              <Trophy className="h-7 w-7 text-primary" aria-hidden="true" />
+            </div>
+            <CardTitle as="h2" className="text-xl">
+              Recuperez vos Helmoney
+            </CardTitle>
+            <CardDescription className="text-sm">
+              Connectez-vous pour recevoir{" "}
+              <strong className="text-primary">10 000 Helmoney</strong> et
+              voter pour vos projets preferes.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  label="Prenom"
+                  placeholder="Marie"
+                  value={formData.firstName}
+                  onChange={(e) =>
+                    setFormData({ ...formData, firstName: e.target.value })
+                  }
+                  errorMessage={errors.firstName}
+                  isRequired
+                />
+                <Input
+                  label="Nom"
+                  placeholder="Dupont"
+                  value={formData.lastName}
+                  onChange={(e) =>
+                    setFormData({ ...formData, lastName: e.target.value })
+                  }
+                  errorMessage={errors.lastName}
+                  isRequired
+                />
+              </div>
+
+              <Input
+                label="Email HELMo"
+                type="email"
+                placeholder="prenom.nom@student.helmo.be"
+                value={formData.email}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+                errorMessage={errors.email}
+                helperText="Utilisez votre email HELMo officiel"
+                isRequired
+              />
+
+              <Button
+                type="submit"
+                variant="award"
+                size="lg"
+                fullWidth
+                isLoading={isLoading}
+                loadingText="Verification..."
+                rightIcon={<ArrowRight className="h-5 w-5" />}
+              >
+                Recuperer mes Helmoney
+              </Button>
+            </form>
+
+            <p className="mt-4 text-center text-xs text-muted-foreground">
+              En continuant, vous acceptez les conditions du HELMo Award.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {step === "success" && (
+        <Card className="mx-auto max-w-md shadow-xl">
+          <CardContent className="py-8 text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
+              <Check
+                className="h-8 w-8 text-green-600 dark:text-green-400"
+                aria-hidden="true"
+              />
+            </div>
+
+            <h1 className="font-display text-2xl font-bold">
+              Felicitations, {formData.firstName} !
+            </h1>
+
+            <p className="mx-auto mt-3 max-w-xs text-sm text-muted-foreground">
+              Vous avez recu vos{" "}
+              <strong className="text-primary">10 000 Helmoney</strong>.
+              Votez maintenant !
+            </p>
+
+            <div className="mx-auto mt-6 flex items-center justify-center gap-3 rounded-xl bg-muted p-4">
+              <Sparkles
+                className="h-6 w-6 text-award-gold"
+                aria-hidden="true"
+              />
+              <div className="text-left">
+                <p className="text-xs text-muted-foreground">Votre solde</p>
+                <p className="text-xl font-bold text-primary">
+                  10 000 <span className="text-xs">Helmoney</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 space-y-3">
+              <Button
+                variant="award"
+                size="lg"
+                fullWidth
+                rightIcon={<ArrowRight className="h-5 w-5" />}
+                onClick={handleGoToProjects}
+              >
+                {projectId ? "Retour au projet" : "Voir les projets"}
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                fullWidth
+                leftIcon={<ArrowLeft className="h-4 w-4" />}
+                onClick={() => setStep("login")}
+              >
+                Modifier mes infos
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Steps indicator - Mobile optimized */}
+      <div className="mt-8 flex justify-center gap-4">
+        {[
+          { num: "1", label: "Inscription" },
+          { num: "2", label: "10K Helmoney" },
+          { num: "3", label: "Votez !" },
+        ].map((item, index) => (
+          <div key={item.num} className="flex flex-col items-center">
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
+                (step === "login" && index === 0) ||
+                (step === "success" && index <= 1)
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {item.num}
+            </div>
+            <span className="mt-1 text-xs text-muted-foreground">
+              {item.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function VoteFormLoading() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center px-4 py-8">
+      <div className="text-center">
+        <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+        <p className="mt-2 text-sm text-muted-foreground">Chargement...</p>
+      </div>
+    </div>
+  );
+}
+
+export default function VotePage() {
   return (
     <>
       <Header />
       <main id="main-content" className="min-h-screen bg-gradient-hero">
-        <div className="mx-auto max-w-2xl px-4 py-16 sm:py-24">
-          {step === "login" && (
-            <Card className="shadow-xl">
-              <CardHeader className="text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                  <Trophy className="h-8 w-8 text-primary" aria-hidden="true" />
-                </div>
-                <CardTitle as="h2" className="text-2xl">
-                  Recuperez vos Helmoney
-                </CardTitle>
-                <CardDescription className="text-base">
-                  Connectez-vous avec votre compte HELMo pour recevoir{" "}
-                  <strong className="text-primary">10 000 Helmoney</strong> et
-                  commencer a voter pour vos projets preferes.
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Input
-                      label="Prenom"
-                      placeholder="Ex: Marie"
-                      value={formData.firstName}
-                      onChange={(e) =>
-                        setFormData({ ...formData, firstName: e.target.value })
-                      }
-                      errorMessage={errors.firstName}
-                      isRequired
-                    />
-                    <Input
-                      label="Nom"
-                      placeholder="Ex: Dupont"
-                      value={formData.lastName}
-                      onChange={(e) =>
-                        setFormData({ ...formData, lastName: e.target.value })
-                      }
-                      errorMessage={errors.lastName}
-                      isRequired
-                    />
-                  </div>
-
-                  <Input
-                    label="Email HELMo"
-                    type="email"
-                    placeholder="prenom.nom@student.helmo.be"
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                    errorMessage={errors.email}
-                    helperText="Utilisez votre adresse email HELMo officielle"
-                    isRequired
-                  />
-
-                  <Button
-                    type="submit"
-                    variant="award"
-                    size="xl"
-                    fullWidth
-                    isLoading={isLoading}
-                    loadingText="Verification..."
-                    rightIcon={<ArrowRight className="h-5 w-5" />}
-                  >
-                    Recuperer mes 10 000 Helmoney
-                  </Button>
-                </form>
-
-                <p className="mt-6 text-center text-xs text-muted-foreground">
-                  En continuant, vous acceptez les conditions d&apos;utilisation et la
-                  politique de confidentialite du HELMo Entrepreneurship Award.
-                </p>
-              </CardContent>
-            </Card>
-          )}
-
-          {step === "success" && (
-            <Card className="shadow-xl">
-              <CardContent className="py-12 text-center">
-                <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--success)]/10">
-                  <Check
-                    className="h-10 w-10 text-[var(--success)]"
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <h1 className="font-display text-3xl font-bold">
-                  Felicitations, {formData.firstName} !
-                </h1>
-
-                <p className="mx-auto mt-4 max-w-md text-lg text-muted-foreground">
-                  Vous avez recu vos{" "}
-                  <strong className="text-primary">10 000 Helmoney</strong>.
-                  Utilisez-les pour voter pour vos projets preferes !
-                </p>
-
-                <div className="mx-auto mt-8 flex max-w-xs items-center justify-center gap-4 rounded-xl bg-muted p-4">
-                  <Sparkles
-                    className="h-8 w-8 text-award-gold"
-                    aria-hidden="true"
-                  />
-                  <div className="text-left">
-                    <p className="text-sm text-muted-foreground">Votre solde</p>
-                    <p className="text-2xl font-bold text-primary">
-                      10 000 <span className="text-sm">Helmoney</span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                  <Button
-                    variant="award"
-                    size="lg"
-                    rightIcon={<ArrowRight className="h-5 w-5" />}
-                    onClick={() => (window.location.href = "/awards")}
-                  >
-                    Voir les projets
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    onClick={() => setStep("login")}
-                  >
-                    Retour
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Info cards */}
-          <div className="mt-12 grid gap-6 sm:grid-cols-3">
-            {[
-              {
-                icon: "1",
-                title: "Inscrivez-vous",
-                description: "Avec votre email HELMo",
-              },
-              {
-                icon: "2",
-                title: "Recevez",
-                description: "10 000 Helmoney",
-              },
-              {
-                icon: "3",
-                title: "Votez",
-                description: "Pour vos favoris",
-              },
-            ].map((item) => (
-              <div key={item.icon} className="text-center">
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
-                  {item.icon}
-                </div>
-                <h3 className="mt-3 font-semibold">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <Suspense fallback={<VoteFormLoading />}>
+          <VoteForm />
+        </Suspense>
       </main>
       <Footer />
     </>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Lexend } from "next/font/google";
+import { MobileOnlyGuard } from "@/components/MobileOnlyGuard";
 import "./globals.css";
 
 const inter = Inter({
@@ -79,7 +80,7 @@ export default function RootLayout({
         >
           Aller au contenu principal
         </a>
-        {children}
+        <MobileOnlyGuard>{children}</MobileOnlyGuard>
       </body>
     </html>
   );

@@ -1,6 +1,9 @@
+import Link from "next/link";
 import { Header } from "@/components/organisms/Header";
 import { HeroSection } from "@/components/organisms/HeroSection";
 import { Footer } from "@/components/organisms/Footer";
+import { Button } from "@/components/atoms/Button";
+import { ArrowRight } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -9,112 +12,106 @@ export default function HomePage() {
       <main id="main-content">
         <HeroSection />
 
-        {/* Featured Projects Section - Placeholder */}
+        {/* Featured Projects Section - Mobile optimized */}
         <section
-          className="bg-muted/30 py-16 sm:py-24"
+          className="bg-muted/30 px-4 py-10"
           aria-labelledby="featured-heading"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center">
-              <h2
-                id="featured-heading"
-                className="font-display text-3xl font-bold tracking-tight sm:text-4xl"
-              >
-                Projets en vedette
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-                Decouvrez les projets les plus populaires de cette edition
-              </p>
-            </div>
+          <div className="text-center">
+            <h2
+              id="featured-heading"
+              className="font-display text-2xl font-bold tracking-tight"
+            >
+              Projets en vedette
+            </h2>
+            <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
+              Decouvrez les projets les plus populaires
+            </p>
+          </div>
 
-            {/* Projects grid placeholder */}
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="aspect-[4/3] animate-pulse rounded-xl bg-muted"
-                  aria-hidden="true"
-                />
-              ))}
-            </div>
+          {/* Projects preview - Mobile grid */}
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="aspect-[4/3] animate-pulse rounded-lg bg-muted"
+                aria-hidden="true"
+              />
+            ))}
+          </div>
 
-            <div className="mt-12 text-center">
-              <a
-                href="/awards"
-                className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-              >
+          <div className="mt-6 text-center">
+            <Button variant="outline" size="lg" fullWidth asChild>
+              <Link href="/awards">
                 Voir tous les projets
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17 8l4 4m0 0l-4 4m4-4H3"
-                  />
-                </svg>
-              </a>
-            </div>
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </section>
 
-        {/* How it works section */}
+        {/* How it works section - Mobile optimized */}
         <section
-          className="py-16 sm:py-24"
+          className="px-4 py-10"
           aria-labelledby="how-it-works-heading"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center">
-              <h2
-                id="how-it-works-heading"
-                className="font-display text-3xl font-bold tracking-tight sm:text-4xl"
-              >
-                Comment ca marche ?
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-                Participez en 3 etapes simples
-              </p>
-            </div>
+          <div className="text-center">
+            <h2
+              id="how-it-works-heading"
+              className="font-display text-2xl font-bold tracking-tight"
+            >
+              Comment ca marche ?
+            </h2>
+            <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
+              Participez en 3 etapes simples
+            </p>
+          </div>
 
-            <div className="mt-12 grid gap-8 sm:grid-cols-3">
-              {[
-                {
-                  step: "1",
-                  title: "Inscrivez-vous",
-                  description:
-                    "Creez votre compte avec votre email HELMo pour recevoir vos 10 000 Helmoney.",
-                },
-                {
-                  step: "2",
-                  title: "Decouvrez les projets",
-                  description:
-                    "Parcourez les projets soumis par les etudiants et alumni de HELMo.",
-                },
-                {
-                  step: "3",
-                  title: "Votez !",
-                  description:
-                    "Repartissez vos Helmoney entre vos projets favoris pour les soutenir.",
-                },
-              ].map((item) => (
-                <div key={item.step} className="text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
-                    {item.step}
-                  </div>
-                  <h3 className="mt-6 font-display text-xl font-semibold">
+          <div className="mt-8 space-y-6">
+            {[
+              {
+                step: "1",
+                title: "Inscrivez-vous",
+                description:
+                  "Utilisez votre email HELMo pour recevoir vos 10 000 Helmoney.",
+              },
+              {
+                step: "2",
+                title: "Decouvrez",
+                description:
+                  "Parcourez les projets des etudiants et alumni.",
+              },
+              {
+                step: "3",
+                title: "Votez !",
+                description:
+                  "Repartissez vos Helmoney entre vos projets favoris.",
+              },
+            ].map((item) => (
+              <div key={item.step} className="flex items-start gap-4">
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
+                  {item.step}
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-semibold">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-muted-foreground">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {item.description}
                   </p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
+          </div>
+
+          {/* CTA */}
+          <div className="mt-8">
+            <Button variant="award" size="lg" fullWidth asChild>
+              <Link href="/vote">
+                Commencer maintenant
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Link>
+            </Button>
           </div>
         </section>
       </main>

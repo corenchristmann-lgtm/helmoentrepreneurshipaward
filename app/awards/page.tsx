@@ -1,17 +1,12 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Header } from "@/components/organisms/Header";
 import { Footer } from "@/components/organisms/Footer";
 import { AwardCard, AwardCardSkeleton } from "@/components/organisms/AwardCard";
 import { Badge } from "@/components/atoms/Badge";
-import { getProjects } from "@/app/actions/projects";
 import type { Project } from "@/lib/supabase/types";
-
-export const metadata: Metadata = {
-  title: "Projets",
-  description:
-    "Decouvrez tous les projets soumis au HELMo Entrepreneurship Award",
-};
 
 // Demo projects for when Supabase is not configured
 const demoProjects: Project[] = [
@@ -101,89 +96,128 @@ const demoProjects: Project[] = [
   },
 ];
 
-async function ProjectsGrid() {
-  let projects = await getProjects();
-
-  // Use demo projects if no projects from Supabase
-  if (projects.length === 0) {
-    projects = demoProjects;
-  }
-
-  return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {projects.map((project) => (
-        <AwardCard
-          key={project.id}
-          id={project.id}
-          title={project.title}
-          description={project.description}
-          imageUrl={project.image_url || undefined}
-          category={project.category}
-          authorName={project.author_name}
-          authorAvatar={project.author_avatar || undefined}
-          votesCount={project.votes_count}
-        />
-      ))}
-    </div>
-  );
-}
-
-function ProjectsGridSkeleton() {
-  return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {[1, 2, 3, 4, 5, 6].map((i) => (
-        <AwardCardSkeleton key={i} />
-      ))}
-    </div>
-  );
-}
+type CategoryFilter = "all" | "student" | "alumni";
 
 export default function AwardsPage() {
+  const router = useRouter();
+  const [filter, setFilter] = React.useState<CategoryFilter>("all");
+  const [votedProjects, setVotedProjects] = React.useState<Set<string>>(new Set());
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [projects, setProjects] = React.useState<Project[]>([]);
+
+  // Load projects (demo mode for now)
+  React.useEffect(() => {
+    setIsLoading(true);
+    // Simulate loading - in production this would fetch from Supabase
+    setTimeout(() => {
+      setProjects(demoProjects);
+      setIsLoading(false);
+    }, 500);
+  }, []);
+
+  const filteredProjects = projects.filter((project) => {
+    if (filter === "all") return true;
+    return project.category === filter;
+  });
+
+  const handleVote = (projectId: string) => {
+    // Navigate to vote page with project context
+    router.push(`/vote?project=${projectId}`);
+  };
+
+  const handleViewDetails = (projectId: string) => {
+    router.push(`/awards/${projectId}`);
+  };
+
   return (
     <>
       <Header />
       <main id="main-content" className="min-h-screen">
-        {/* Hero Section */}
-        <section className="bg-gradient-hero py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center">
-              <Badge variant="award" size="lg" className="mb-4">
-                Edition 2026
-              </Badge>
-              <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-                Tous les projets
-              </h1>
-              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-                Decouvrez les projets innovants soumis par les etudiants et
-                alumni de HELMo. Votez pour vos favoris !
-              </p>
-            </div>
+        {/* Hero Section - Mobile optimized */}
+        <section className="bg-gradient-hero px-4 py-8">
+          <div className="text-center">
+            <Badge variant="award" size="lg" className="mb-3">
+              Edition 2026
+            </Badge>
+            <h1 className="font-display text-2xl font-bold tracking-tight">
+              Tous les projets
+            </h1>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+              Decouvrez les projets innovants et votez pour vos favoris !
+            </p>
+          </div>
 
-            {/* Category Filters */}
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Badge variant="default" size="lg" className="cursor-pointer">
-                Tous
-              </Badge>
-              <Badge variant="student" size="lg" className="cursor-pointer">
-                Etudiants
-              </Badge>
-              <Badge variant="alumni" size="lg" className="cursor-pointer">
-                Alumni
-              </Badge>
-            </div>
+          {/* Category Filters */}
+          <div className="mt-6 flex justify-center gap-2">
+            <button
+              onClick={() => setFilter("all")}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                filter === "all"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              Tous
+            </button>
+            <button
+              onClick={() => setFilter("student")}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                filter === "student"
+                  ? "bg-emerald-500 text-white"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              Etudiants
+            </button>
+            <button
+              onClick={() => setFilter("alumni")}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                filter === "alumni"
+                  ? "bg-blue-500 text-white"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              Alumni
+            </button>
           </div>
         </section>
 
-        {/* Projects Grid */}
-        <section className="py-16" aria-labelledby="projects-heading">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 id="projects-heading" className="sr-only">
-              Liste des projets
-            </h2>
-            <Suspense fallback={<ProjectsGridSkeleton />}>
-              <ProjectsGrid />
-            </Suspense>
-          </div>
+        {/* Projects Grid - Mobile optimized */}
+        <section className="px-4 py-6" aria-labelledby="projects-heading">
+          <h2 id="projects-heading" className="sr-only">
+            Liste des projets
+          </h2>
+
+          {isLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <AwardCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : filteredProjects.length === 0 ? (
+            <div className="py-12 text-center">
+              <p className="text-muted-foreground">Aucun projet trouve</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredProjects.map((project) => (
+                <AwardCard
+                  key={project.id}
+                  id={project.id}
+                  title={project.title}
+                  description={project.description}
+                  imageUrl={project.image_url || undefined}
+                  category={project.category}
+                  authorName={project.author_name}
+                  authorAvatar={project.author_avatar || undefined}
+                  votesCount={project.votes_count}
+                  isVoted={votedProjects.has(project.id)}
+                  onVote={handleVote}
+                  onViewDetails={handleViewDetails}
+                />
+              ))}
+            </div>
+          )}
         </section>
       </main>
       <Footer />
