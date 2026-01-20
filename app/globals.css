@@ -1,26 +1,273 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
+
+/* ========================================
+   HELMO ENTREPRENEURSHIP AWARD
+   Design System - Tailwind v4 + OKLCH
+   ======================================== */
 
 @theme inline {
+  /* Fonts */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-lexend), system-ui, sans-serif;
+
+  /* Semantic Color Mappings */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* HELMo Brand Colors */
+  --color-helmo-orange: var(--helmo-orange);
+  --color-helmo-pink: var(--helmo-pink);
+  --color-award-gold: var(--award-gold);
+  --color-neon-cyan: var(--neon-cyan);
+  --color-neon-purple: var(--neon-purple);
+
+  /* Radius Scale */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-full: 9999px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Base Radius */
+  --radius: 0.75rem;
+
+  /* HELMo Brand Colors - OKLCH for better color mixing */
+  --helmo-orange: oklch(0.72 0.19 45);
+  --helmo-pink: oklch(0.65 0.22 350);
+  --award-gold: oklch(0.80 0.14 85);
+  --neon-cyan: oklch(0.85 0.18 195);
+  --neon-purple: oklch(0.55 0.28 305);
+
+  /* Light Mode - Clean & Professional */
+  --background: oklch(0.995 0.002 280);
+  --foreground: oklch(0.15 0.02 280);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.15 0.02 280);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.15 0.02 280);
+  --primary: oklch(0.55 0.20 45); /* HELMo Orange - darker for WCAG contrast */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.01 280);
+  --secondary-foreground: oklch(0.25 0.02 280);
+  --muted: oklch(0.96 0.01 280);
+  --muted-foreground: oklch(0.50 0.02 280);
+  --accent: oklch(0.80 0.14 85); /* Award Gold */
+  --accent-foreground: oklch(0.20 0.05 85);
+  --destructive: oklch(0.60 0.22 25);
+  --border: oklch(0.90 0.01 280);
+  --input: oklch(0.90 0.01 280);
+  --ring: oklch(0.72 0.19 45);
+
+  /* Success/Info states */
+  --success: oklch(0.70 0.18 145);
+  --info: oklch(0.65 0.15 250);
+}
+
+.dark {
+  /* Dark Mode - Immersive Award Ceremony Feel */
+  --background: oklch(0.12 0.02 280);
+  --foreground: oklch(0.95 0.01 280);
+  --card: oklch(0.18 0.02 280);
+  --card-foreground: oklch(0.95 0.01 280);
+  --popover: oklch(0.18 0.02 280);
+  --popover-foreground: oklch(0.95 0.01 280);
+  --primary: oklch(0.75 0.20 45); /* Brighter orange for dark */
+  --primary-foreground: oklch(0.10 0.02 45);
+  --secondary: oklch(0.22 0.02 280);
+  --secondary-foreground: oklch(0.90 0.01 280);
+  --muted: oklch(0.22 0.02 280);
+  --muted-foreground: oklch(0.65 0.02 280);
+  --accent: oklch(0.82 0.15 85); /* Brighter gold */
+  --accent-foreground: oklch(0.15 0.05 85);
+  --destructive: oklch(0.65 0.25 25);
+  --border: oklch(0.28 0.02 280);
+  --input: oklch(0.25 0.02 280);
+  --ring: oklch(0.75 0.20 45);
+
+  /* Dark mode success/info */
+  --success: oklch(0.75 0.20 145);
+  --info: oklch(0.70 0.18 250);
+}
+
+/* ========================================
+   BASE STYLES
+   ======================================== */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Focus visible for keyboard navigation - WCAG 2.2 */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  /* Remove focus ring for mouse users */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Selection color */
+  ::selection {
+    background: oklch(0.72 0.19 45 / 0.3);
+  }
+
+  /* Ensure minimum touch target size - 44x44px (WCAG 2.2) */
+  button,
+  [role="button"],
+  a,
+  input,
+  select,
+  textarea {
+    min-height: 2.75rem; /* 44px */
+  }
+
+  /* Better default for inputs */
+  input,
+  textarea,
+  select {
+    @apply bg-transparent;
+  }
+
+  /* Headings */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-semibold tracking-tight;
+  }
+
+  h1 {
+    @apply text-4xl md:text-5xl lg:text-6xl;
+  }
+
+  h2 {
+    @apply text-3xl md:text-4xl;
+  }
+
+  h3 {
+    @apply text-2xl md:text-3xl;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+
+@layer utilities {
+  /* Smooth transitions for interactive elements */
+  .transition-interactive {
+    @apply transition-all duration-200 ease-out;
+  }
+
+  /* Glow effect for award elements */
+  .glow-gold {
+    box-shadow:
+      0 0 20px oklch(0.80 0.14 85 / 0.3),
+      0 0 40px oklch(0.80 0.14 85 / 0.2);
+  }
+
+  .glow-orange {
+    box-shadow:
+      0 0 20px oklch(0.72 0.19 45 / 0.3),
+      0 0 40px oklch(0.72 0.19 45 / 0.2);
+  }
+
+  /* Text gradient for branding */
+  .text-gradient-helmo {
+    background: linear-gradient(
+      135deg,
+      oklch(0.72 0.19 45) 0%,
+      oklch(0.65 0.22 350) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Background gradient for hero */
+  .bg-gradient-hero {
+    background:
+      radial-gradient(circle at 20% 30%, oklch(0.55 0.28 305 / 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, oklch(0.85 0.18 195 / 0.1) 0%, transparent 50%),
+      linear-gradient(180deg, var(--background) 0%, var(--background) 100%);
+  }
+
+  /* Card hover lift effect */
+  .hover-lift {
+    @apply transition-transform duration-300 ease-out;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-4px);
+  }
+
+  /* No scrollbar utility */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ========================================
+   RESPONSIVE TYPOGRAPHY
+   ======================================== */
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

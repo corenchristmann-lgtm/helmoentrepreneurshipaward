@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# audit/lighthouse reports
+lighthouse-*.json
+audit-results/
+audit.js
+check-audit.js
